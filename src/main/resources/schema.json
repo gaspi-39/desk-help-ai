@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "name": { "type": ["string", "null"] },
+    "email": { "type": ["string", "null"] },
+    "phone": { "type": ["string", "null"] },
+    "serviceInterested": { "type": ["string", "null"] },
+    "requireHuman": { "type": "boolean" },
+    "summary": { "type": "string" }
+  },
+  "required": [
+    "name",
+    "email",
+    "phone",
+    "serviceInterested",
+    "requireHuman",
+    "summary"
+  ],
+  "additionalProperties": false
+}

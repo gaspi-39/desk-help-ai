@@ -1,0 +1,106 @@
+[
+  {
+    "id": "case-01",
+    "category": "clear",
+    "text": "Hola, soy Marta Gómez. Quiero una página web para mi peluquería. Mi mail es marta.gomez@gmail.com",
+    "expected": {
+      "name": "Marta Gómez",
+      "email": "marta.gomez@gmail.com",
+      "phone": null,
+      "serviceInterested": "Página web para peluquería",
+      "requireHuman": false,
+      "summary": "Marta Gómez solicita una página web para su peluquería y dejó su email."
+    }
+  },
+  {
+    "id": "case-02",
+    "category": "clear",
+    "text": "Buen día, me llamo Juan Pérez. Necesito un sistema para gestionar turnos de mi taller mecánico. Pueden escribirme a juanperez.taller@hotmail.com",
+    "expected": {
+      "name": "Juan Pérez",
+      "email": "juanperez.taller@hotmail.com",
+      "phone": null,
+      "serviceInterested": "Sistema de gestión de turnos para taller mecánico",
+      "requireHuman": false,
+      "summary": "Juan Pérez pide un sistema para gestionar turnos de su taller mecánico y proporcionó email."
+    }
+  },
+  {
+    "id": "case-03",
+    "category": "clear",
+    "text": "Soy Lucía Fernández, tengo una cafetería y quiero automatizar pedidos por WhatsApp. Mi correo es lucia.fernandez@cafedelcentro.com",
+    "expected": {
+      "name": "Lucía Fernández",
+      "email": "lucia.fernandez@cafedelcentro.com",
+      "phone": null,
+      "serviceInterested": "Automatización de pedidos por WhatsApp para cafetería",
+      "requireHuman": false,
+      "summary": "Lucía Fernández quiere automatizar pedidos por WhatsApp para su cafetería y dejó su correo."
+    }
+  },
+  {
+    "id": "case-04",
+    "category": "ambiguous",
+    "text": "Hola, quiero un sistema para mi negocio. ¿Cuánto sale?",
+    "expected": {
+      "name": null,
+      "email": null,
+      "phone": null,
+      "serviceInterested": "Sistema para negocio (no especificado)",
+      "requireHuman": true,
+      "summary": "Consulta vaga sobre un sistema para un negocio y precio; no hay nombre ni contacto."
+    }
+  },
+  {
+    "id": "case-05",
+    "category": "ambiguous",
+    "text": "Me llamo Carlos. Estoy buscando algo para vender más en mi local, no sé si una web o redes. Mi mail es carloslopez@gmail.com",
+    "expected": {
+      "name": "Carlos",
+      "email": "carloslopez@gmail.com",
+      "phone": null,
+      "serviceInterested": "Solución para aumentar ventas (web o redes sociales, sin definir)",
+      "requireHuman": true,
+      "summary": "Carlos busca una solución para vender más en su local, pero no definió si quiere web o redes sociales."
+    }
+  },
+  {
+    "id": "case-06",
+    "category": "ambiguous",
+    "text": "Buenas, soy Ana de la farmacia San José. Necesitamos algo para controlar stock y también una app para clientes. Es urgente.",
+    "expected": {
+      "name": "Ana",
+      "email": null,
+      "phone": null,
+      "serviceInterested": "Control de stock y app para clientes",
+      "requireHuman": true,
+      "summary": "Ana de Farmacia San José pide control de stock y una app para clientes, pero no dejó contacto."
+    }
+  },
+  {
+    "id": "case-07",
+    "category": "noisy",
+    "text": "hola precio?",
+    "expected": {
+      "name": null,
+      "email": null,
+      "phone": null,
+      "serviceInterested": null,
+      "requireHuman": true,
+      "summary": "Mensaje muy corto pidiendo precio sin datos de contacto ni detalle del servicio."
+    }
+  },
+  {
+    "id": "case-08",
+    "category": "noisy",
+    "text": "q ondaaa necesito una pag x mi negocio d ropaaa 🙌🔥 escribime dsp",
+    "expected": {
+      "name": null,
+      "email": null,
+      "phone": null,
+      "serviceInterested": "Página web para negocio de ropa",
+      "requireHuman": true,
+      "summary": "Mensaje informal con typos pide una página web para negocio de ropa; no dejó contacto."
+    }
+  }
+]
