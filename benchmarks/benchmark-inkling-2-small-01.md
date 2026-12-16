@@ -6,4 +6,4 @@
 | benchmark A | 1024 |300  | none | no |35297  |748  |209  | stop | 6/6 | el summary esta bien pero<br/>es confuso |
 | benchmark B | 1024 | 300  | minimal | no |97041  |740  |201  | stop  | 6/6 | summary corto pero mas<br/>claro|
 | benchmark C | 1024 |300  | high | no |86016  |869  |329  | stop| 6/6 | dice correo electronico<br/>en vez de "email" |
-| final |1024  |125  | minimal| sí |  |  |  |  | /6 |  |
+| final |1024  |125  | minimal| sí |92044  |     749  |208  | stop| 6/6 | config final para punto medio<br/>entre latencia, calidad<br/>y costo|

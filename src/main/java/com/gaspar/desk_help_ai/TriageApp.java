@@ -21,7 +21,7 @@ public class TriageApp implements ApplicationRunner {
         CaseTriageService caseTriageService = new CaseTriageService(objectMapper);
 
         JsonNode cases = readCases(objectMapper);
-        JsonNode selectedCase = cases.get(7);
+        JsonNode selectedCase = cases.get(0);
 
         caseTriageService.processCase(selectedCase);
     }
