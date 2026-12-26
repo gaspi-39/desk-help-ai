@@ -23,12 +23,13 @@ Evaluar el extractor `triage-ticket` de forma reproducible: comparar salidas del
 
 > Nota: "exact match" significa mismo valor después de parsear JSON (no comparar strings con espacios basura). Para `null`, ambos deben ser `null`.
 
-### `serviceInterested` (match normalizado)
-- Normalizar antes de comparar: `trim`, minúsculas, colapsar espacios internos.
-- Pass si ambos son `null`, o si el valor normalizado coincide con el esperado.
-- Si el modelo devuelve una paráfrasis válida pero distinta al esperado, cuenta como fail en esta versión (se registra para revisar si conviene pasar a rúbrica).
+### `serviceInterested` (similitud por embeddings)
+- Generar un embedding por texto con `embeddinggemma` en Ollama local (`EmbeddingsService.embed`).
+- Comparar ambos vectores con similitud coseno (`EmbeddingsService.cosine`).
+- Pass si la similitud es `>= 0.8`; si alguno de los dos valores es `null`, fail.
+- Permite aprobar paráfrasis válidas sin exigir coincidencia literal.
 
-**Decisión actual:** match normalizado (baseline determinista).
+**Decisión actual:** similitud coseno ≥ 0.8 sobre embeddings locales.
 
 ### `summary` (rúbrica 0-2)
 - **2 (correcto):** resume en 1-2 oraciones la intención y los datos clave presentes; no inventa; tono neutral.
@@ -51,14 +52,14 @@ Un caso pasa (`casePassed=true`) cuando:
 - JSON parsea.
 - Cumple schema.
 - Todos los campos de coincidencia exacta pasan (`name`, `email`, `phone`, `requireHuman`).
-- `serviceInterested` pasa por match normalizado.
+- `serviceInterested` pasa por similitud coseno ≥ 0.8.
 - `summaryScore >= 2` (o >= 1 si se define una política más laxa; definir antes de correr).
 - `hallucinationCount == 0`.
 
-## Resultado por ejecución (contrato sugerido)
+## Resultado por ejecución (contrato)
 Guardar una línea JSONL por ejecución en `evals/results/`.
 
-Campos sugeridos:
+Campos:
 - `runId`, `timestamp`, `model`, `promptVersion`, `temperature`
 - `caseId`, `category`, `runIndex`
 - `message`
@@ -71,5 +72,20 @@ Campos sugeridos:
 - `latencyMs`, `tokensIn`, `tokensOut`, `totalTokens`
 - `errorType` (`null|http|timeout|json_parse|schema|validation|other`)
 
-## Cómo correr (a definir)
-Pendiente: implementar runner de evals que lea `evals/cases.jsonl`, ejecute N corridas por caso y escriba resultados versionados.
+## Cómo correr
+
+```bash
+export LLM_API_URL="..."
+export LLM_API_KEY="..."
+export LLM_MODEL="muse-ember-1.1"
+export EMBEDDINGS_URL="http://localhost:11434/api/embed"
+export EMBEDDINGS_MODEL="embeddinggemma"
+export EVAL_RUN_ID="1"
+export EVAL_VARIANT="3"
+
+./mvnw spring-boot:run -Dspring-boot.run.profiles=eval
+./mvnw spring-boot:run -Dspring-boot.run.profiles=score
+./mvnw spring-boot:run -Dspring-boot.run.profiles=report
+```
+
+Los resultados se guardan en `evals/results/<runId>.raw.jsonl`, `.score.jsonl` y `.report.json`. Ver `README.md` para los profiles `compare` y el detalle de variables.
