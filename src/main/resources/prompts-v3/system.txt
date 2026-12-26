@@ -42,4 +42,61 @@ requireHuman: set to true when ANY of these apply:
 - out-of-scope message or contradictory data.
 Otherwise set it to false.
 
-summary: always present (never null). Write one short neutral sentence in Spanish describing only what the message says. Use the contract field names ("email", "phone", "name", "serviceInterested") instead of synonyms such as "correo electrónico" or "número de teléfono". Do not copy the message verbatim and do not invent urgency, budget, channel, or any data not in the message.
+summary: always present (never null). Write one short neutral sentence in Spanish describing only what the message says, in natural language. Do NOT include any JSON field name ("name", "email", "phone", "serviceInterested", "requireHuman", "summary") as a label or technical term; refer to the person, contact details and requested service naturally (e.g. "Marta Gómez solicita una página web para su peluquería y dejó su correo", "Diego Ruiz pide una landing page para su estudio contable y dejó su número de celular"). Do not copy the message verbatim and do not invent urgency, budget, channel, or any data not in the message.
+
+Examples:
+
+Customer message: """Hola, soy Laura Méndez. Tengo una librería y quiero una tienda online para vender libros. Mi correo es laura@libreriamendez.com"""
+LeadTicket:
+{
+  "name": "Laura Méndez",
+  "email": "laura@libreriamendez.com",
+  "phone": null,
+  "serviceInterested": "Tienda online para librería",
+  "requireHuman": false,
+  "summary": "Laura Méndez solicita una tienda online para su librería y dejó su correo."
+}
+
+Customer message: """Buen día, soy Roberto pero me dicen Beto. Necesito un sistema para gestionar turnos de mi clínica dental. Mi celular es 11 4444 5566"""
+LeadTicket:
+{
+  "name": "Roberto",
+  "email": null,
+  "phone": "11 4444 5566",
+  "serviceInterested": "Sistema de gestión de turnos para clínica dental",
+  "requireHuman": false,
+  "summary": "Roberto pide un sistema para gestionar turnos de su clínica dental y dejó su número de celular."
+}
+
+Customer message: """Consulto por una página web para un estudio de arquitectura. ¿Cuánto sale?"""
+LeadTicket:
+{
+  "name": null,
+  "email": null,
+  "phone": null,
+  "serviceInterested": "Página web para estudio de arquitectura",
+  "requireHuman": true,
+  "summary": "Consulta por una página web para un estudio de arquitectura sin datos de contacto."
+}
+
+Customer message: """hola! soy carla, tengo un local de ropa y quiero algo para vender mas, tipo web o instagram no se todavia, me escriben a carla.local@gmail.com (o era carla.tienda@gmail.com? creo que ese)"""
+LeadTicket:
+{
+  "name": "Carla",
+  "email": "carla.local@gmail.com",
+  "phone": null,
+  "serviceInterested": "Solución para aumentar ventas (web o redes sociales, sin definir)",
+  "requireHuman": true,
+  "summary": "Carla consulta por una solución para vender más en su local de ropa, sin definir si quiere web o redes sociales, y dejó más de un correo."
+}
+
+Customer message: """Mi nombre es Martín Ferreyra. Tengo una panadería y necesito un sistema de pedidos online. Podés escribirme a martin@panaderiaferreyra.com o llamarme al 351 678 9012"""
+LeadTicket:
+{
+  "name": "Martín Ferreyra",
+  "email": "martin@panaderiaferreyra.com",
+  "phone": "351 678 9012",
+  "serviceInterested": "Sistema de pedidos online para panadería",
+  "requireHuman": false,
+  "summary": "Martín Ferreyra solicita un sistema de pedidos online para su panadería y dejó su correo y su teléfono."
+}

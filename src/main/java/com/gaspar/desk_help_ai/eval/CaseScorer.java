@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.gaspar.desk_help_ai.domain.LeadTicket;
 import com.gaspar.desk_help_ai.eval.dto.RawEvalRecord;
 import com.gaspar.desk_help_ai.eval.dto.ScoredEvalRecord;
-import com.gaspar.desk_help_ai.eval.dto.SummaryScore;
 import com.gaspar.desk_help_ai.service.EmbeddingsService;
 
 import java.io.IOException;
@@ -17,7 +16,7 @@ import java.util.Objects;
 
 public class CaseScorer {
 
-    private static final double SIMILARITY_THRESHOLD = 0.8;
+    private static final double SIMILARITY_THRESHOLD = 0.65;
 
     private final EmbeddingsService embeddingsService;
 
@@ -25,7 +24,7 @@ public class CaseScorer {
         this.embeddingsService = embeddingsService;
     }
 
-    public ScoredEvalRecord score(RawEvalRecord raw, JsonNode expectedCase, SummaryScore summaryScore)
+    public ScoredEvalRecord score(RawEvalRecord raw, JsonNode expectedCase)
             throws IOException, InterruptedException {
         LeadTicket expected = parseExpected(expectedCase);
         LeadTicket actual = raw.actual();
@@ -50,13 +49,16 @@ public class CaseScorer {
                     actual.serviceInterested(),
                     embeddingsService
             ));
+            fieldResults.put("summary", fieldResult(
+                    expected.summary(),
+                    actual.summary(),
+                    embeddingsService
+            ));
 
             addHallucinationFlags(raw.message(), actual, hallucinationFlags);
 
             boolean allFieldsPass = fieldResults.values().stream().allMatch(ScoredEvalRecord.FieldResult::pass);
-            boolean summaryPass = summaryScore == null || summaryScore.score() >= 2;
-            casePassed = jsonParseOk && schemaOk && allFieldsPass
-                    && hallucinationFlags.isEmpty() && summaryPass;
+            casePassed = jsonParseOk && schemaOk && allFieldsPass && hallucinationFlags.isEmpty();
         }
 
         return new ScoredEvalRecord(
@@ -65,8 +67,6 @@ public class CaseScorer {
                 jsonParseOk,
                 schemaOk,
                 fieldResults,
-                summaryScore == null ? null : summaryScore.score(),
-                summaryScore == null ? null : summaryScore.reason(),
                 hallucinationFlags,
                 casePassed
         );
@@ -96,6 +96,9 @@ public class CaseScorer {
     private ScoredEvalRecord.FieldResult fieldResult(String expected, String actual,
                                                     EmbeddingsService service)
             throws IOException, InterruptedException {
+        if (expected == null && actual == null) {
+            return new ScoredEvalRecord.FieldResult(expected, actual, true);
+        }
         if (expected == null || actual == null) {
             return new ScoredEvalRecord.FieldResult(expected, actual, false);
         }

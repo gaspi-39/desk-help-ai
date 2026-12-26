@@ -2,17 +2,18 @@
 
 | configuración | max_tokens | timeout (s) | reasoning_effort | response_format | latencia (ms) | total_tokens | reasoning_tokens | finish_reason | campos correctos | notas |
 |---|---:|---:|---|---|---:|---:|---:|---|---:|---|
-| final (run 1) | 1024 | 300 | minimal | sí (json_schema) | 3730 p50 / 3878 p95 | 1129.8 (promedio) | n/a | n/a | 5/5 casos (25/25 campos) | `case-05`: `serviceInterested` con paráfrasis válida aprobada por coseno ≥ 0.8<br/>summary sin rúbrica (`null`) |
+| final (run 3) | 1024 | 300 | minimal | sí (json_schema) | 1441 p50 / 3576 p95 | 1733.5 (promedio) | n/a | n/a | 27/30 casos (0.9) | `serviceInterested` y `summary` por coseno ≥ 0.65 con `embeddinggemma`<br/>fallos: `case-13` (summary), `case-17` (requireHuman), `case-25` (mensaje vacío rechazado antes del LLM) |
 
 ## Detalle de la corrida
 
 - Modelo: `muse-ember-1.1`
 - Prompt: `prompts-v3` (`EVAL_VARIANT=3`), `temperature=0.0`
-- Dataset: `evals/cases.jsonl`, 5 casos procesados (categoría `clear`)
-- Resultados: `evals/results/1.raw.jsonl`, `1.score.jsonl`, `1.report.json`
-- Pass rate: `1.0` (`5/5`), sin flags de alucinación ni fallos de campo
-- Latencia: p50 `3730 ms`, p95 `3878 ms`
-- Tokens: promedio `1129.8` por caso (`tokensIn` 896–921, `tokensOut` 182–271)
+- Dataset: `evals/cases.jsonl`, 30 casos (6 categorías)
+- Resultados: `evals/results/3.raw.jsonl`, `3.score.jsonl`, `3.report.json`
+- Pass rate: `0.9` (`27/30`), sin flags de alucinación
+- Evolución: run 1 `0.367` → run 2 `0.4` → run 3 `0.9`
+- Latencia: p50 `1441 ms`, p95 `3576 ms`
+- Tokens: promedio `1733.5` por caso (`tokensIn` 1553–1602, `tokensOut` 78–247)
 - `reasoning_tokens` y `finish_reason` no se registran en `RawEvalRecord`, por eso figuran como `n/a`
 
 ## Reproducir
@@ -23,7 +24,7 @@ export LLM_API_KEY="..."
 export LLM_MODEL="muse-ember-1.1"
 export EMBEDDINGS_URL="http://localhost:11434/api/embed"
 export EMBEDDINGS_MODEL="embeddinggemma"
-export EVAL_RUN_ID="1"
+export EVAL_RUN_ID="3"
 export EVAL_VARIANT="3"
 
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=eval

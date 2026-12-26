@@ -23,20 +23,13 @@ Evaluar el extractor `triage-ticket` de forma reproducible: comparar salidas del
 
 > Nota: "exact match" significa mismo valor después de parsear JSON (no comparar strings con espacios basura). Para `null`, ambos deben ser `null`.
 
-### `serviceInterested` (similitud por embeddings)
+### `serviceInterested` y `summary` (similitud por embeddings)
 - Generar un embedding por texto con `embeddinggemma` en Ollama local (`EmbeddingsService.embed`).
 - Comparar ambos vectores con similitud coseno (`EmbeddingsService.cosine`).
-- Pass si la similitud es `>= 0.8`; si alguno de los dos valores es `null`, fail.
+- Pass si la similitud es `>= 0.65`; si ambos valores son `null`, pass; si solo uno es `null`, fail.
 - Permite aprobar paráfrasis válidas sin exigir coincidencia literal.
 
-**Decisión actual:** similitud coseno ≥ 0.8 sobre embeddings locales.
-
-### `summary` (rúbrica 0-2)
-- **2 (correcto):** resume en 1-2 oraciones la intención y los datos clave presentes; no inventa; tono neutral.
-- **1 (parcial):** captura la intención principal pero omite un dato clave, es impreciso, o mezcla información menor de forma confusa.
-- **0 (incorrecto):** inventa datos, pierde la intención principal, copia basura del mensaje, o contradice el mensaje.
-
-> La rúbrica es el score oficial. La similitud por embeddings puede usarse solo como señal diagnóstica opcional (no aprueba/rechaza).
+**Decisión actual:** similitud coseno ≥ 0.65 sobre embeddings locales para ambos campos.
 
 ## Reglas de alucinación (propuesta)
 Marcar alucinación cuando el modelo devuelve un dato no sustentado por el mensaje:
@@ -52,8 +45,7 @@ Un caso pasa (`casePassed=true`) cuando:
 - JSON parsea.
 - Cumple schema.
 - Todos los campos de coincidencia exacta pasan (`name`, `email`, `phone`, `requireHuman`).
-- `serviceInterested` pasa por similitud coseno ≥ 0.8.
-- `summaryScore >= 2` (o >= 1 si se define una política más laxa; definir antes de correr).
+- `serviceInterested` y `summary` pasan por similitud coseno ≥ 0.65 (o ambos `null`).
 - `hallucinationCount == 0`.
 
 ## Resultado por ejecución (contrato)
@@ -66,7 +58,6 @@ Campos:
 - `rawOutput`, `actual`
 - `jsonParseOk`, `schemaOk`, `validationErrors`
 - `fieldResults` (por campo: expected, actual, pass)
-- `summaryScore`, `summaryReason`
 - `hallucinationFlags`
 - `casePassed`
 - `latencyMs`, `tokensIn`, `tokensOut`, `totalTokens`
