@@ -9,7 +9,7 @@ import java.util.List;
 
 public class PromptBuilder {
 
-    private static final String BASE_PATH = "/prompts-v1/";
+    private static final String BASE_PATH = "/prompts-v3/";
 
     public List<ChatMessage> build(String message) throws IOException {
         String systemPrompt = readResource(BASE_PATH + "system.txt");

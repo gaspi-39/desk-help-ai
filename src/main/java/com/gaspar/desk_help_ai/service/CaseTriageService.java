@@ -3,9 +3,7 @@ package com.gaspar.desk_help_ai.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gaspar.desk_help_ai.client.ChatCompletionClient;
-import com.gaspar.desk_help_ai.client.dto.ChatCompletionRequest;
-import com.gaspar.desk_help_ai.client.dto.ChatMessage;
-import com.gaspar.desk_help_ai.client.dto.ResponseFormat;
+import com.gaspar.desk_help_ai.client.dto.*;
 import com.gaspar.desk_help_ai.domain.LeadTicket;
 import com.gaspar.desk_help_ai.mapper.LeadTicketMapper;
 import com.gaspar.desk_help_ai.prompt.PromptBuilder;
@@ -32,20 +30,24 @@ public class CaseTriageService {
         this.responseFormat = loadResponseFormat(objectMapper);
     }
 
-    public LeadTicket processCase(JsonNode selectedCase) throws IOException, InterruptedException {
-        String message = selectedCase.path("text").asText();
+    public TriageOutcome processCase(JsonNode selectedCase) throws IOException, InterruptedException {
+        String message = selectedCase.path("message").asText();
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("Case " + selectedCase.path("id").asText() + " has no message");
+        }
         List<ChatMessage> messages = promptBuilder.build(message);
 
         ChatCompletionRequest request = new ChatCompletionRequest(model, messages, 0.0, 1024, "minimal", responseFormat);
 
-        String content = client.chat(request);
-        System.out.println(content);
+        ChatCompletionResult content = client.chat(request);
 
-        LeadTicket ticket = leadTicketMapper.map(content);
+        LeadTicket ticket = leadTicketMapper.map(content.content());
+
+        TriageOutcome out = new TriageOutcome(ticket, content);
 
         System.out.println("Case id: " + selectedCase.path("id").asText());
         System.out.println("Ticket: " + ticket);
-        return ticket;
+        return out;
     }
 
     private static String requireModel() {
