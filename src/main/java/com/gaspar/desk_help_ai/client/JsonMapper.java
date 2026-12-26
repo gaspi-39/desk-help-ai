@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.gaspar.desk_help_ai.client.dto.ChatCompletionRequest;
+import com.gaspar.desk_help_ai.client.dto.EmbeddingsClientRequest;
 
 public class JsonMapper {
 
@@ -38,6 +39,24 @@ public class JsonMapper {
             return objectMapper.writeValueAsString(body);
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException("Failed to serialize chat request", e);
+        }
+    }
+
+    public String toJson(EmbeddingsClientRequest request) {
+        try {
+            ObjectNode body = objectMapper.createObjectNode();
+            body.put("model", request.model());
+
+            ArrayNode inputsNode = body.putArray("input");
+
+            for (String text: request.input()) {
+                inputsNode.add(text);
+            }
+
+            return objectMapper.writeValueAsString(body);
+
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Failed to serialize embedding request", e);
         }
     }
 }
