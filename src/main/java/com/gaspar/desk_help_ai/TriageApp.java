@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 @Component
-@Profile("!eval & !test")
+@Profile("!eval & !score & !report & !compare & !test")
 public class TriageApp implements ApplicationRunner {
 
     @Override
