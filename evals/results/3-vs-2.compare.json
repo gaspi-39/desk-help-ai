@@ -1,0 +1,1 @@
+{"baselineRunId":"2","candidateRunId":"3","baselinePassed":12,"baselineTotal":30,"candidatePassed":27,"candidateTotal":30,"passRateDelta":0.5,"regressions":[],"improvements":["case-30","case-12","case-10","case-11","case-27","case-28","case-26","case-07","case-29","case-20","case-23","case-24","case-21","case-22","case-14"],"accepted":true}
